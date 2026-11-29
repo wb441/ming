@@ -2,8 +2,8 @@
 # Conditional subdomain configuration based on environment variables
 
 if [[ "${ENABLE_SWAG:-true}" != "true" ]]; then
-  echo "swag is disabled"
-  exit 0
+  echo "swag is disabled; keeping container idle"
+  while :; do sleep 3600; done
 fi
 
 echo "Configuring SWAG subdomains..."

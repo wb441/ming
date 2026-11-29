@@ -108,11 +108,14 @@ container. It defaults to enabled when the variable is unset.
 
 Every active service has an `ENABLE_*` variable that defaults to `true`. Set the
 corresponding Balena service or device variable to `false` to disable that
-container; it exits cleanly, and services configured to restart on failure will
-not restart after that successful exit. For example, set the Balena service
-variable `ENABLE_SETUP_CAN=false`. Leave it unset or set it to `true` to enable
-the container. These runtime variables are read by the startup scripts; don't
-define them with `${...}` Compose interpolation, which Balena does not support.
+application. Long-running service containers stay alive but idle while
+disabled, since the Balena Supervisor may restart a desired service that exits.
+One-shot setup services (`setup-argon` and `setup-can`) exit when disabled.
+For example, set the Balena service variable `ENABLE_NODERED=false`. Leave it
+unset or set it to `true` to enable the application. These runtime variables
+are read by startup scripts; don't define them with `${...}` Compose
+interpolation, which Balena does not support. Manually stopping a service is
+temporary; the Supervisor may recreate it to match the deployed release.
 
 ### Testing Configuration (HTTP, self-signed certificate)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/bash
 
 if [[ "${ENABLE_JUPYTERLAB:-true}" != "true" ]]; then
-  echo "jupyterlab is disabled"
-  exit 0
+  echo "jupyterlab is disabled; keeping container idle"
+  while :; do sleep 3600; done
 fi
 
 MING_JUPYTER_DEFAULT_PASS=mingstack

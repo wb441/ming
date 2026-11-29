@@ -4,12 +4,15 @@ import (
 	"fmt"
 	"os"
 	"syscall"
+	"time"
 )
 
 func main() {
 	if os.Getenv("ENABLE_PORTAINER") == "false" {
-		fmt.Println("portainer is disabled")
-		return
+		fmt.Println("portainer is disabled; keeping container idle")
+		for {
+			time.Sleep(time.Hour)
+		}
 	}
 
 	args := append([]string{"/portainer"}, os.Args[1:]...)
