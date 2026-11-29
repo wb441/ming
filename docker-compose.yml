@@ -18,53 +18,15 @@ volumes:
     z2m-data:
 services:
   setup-argon:
-    image: alpine:latest
+    build: ./setup-argon
     network_mode: host
     privileged: true
     restart: no
     volumes:
       - argon-data:/argon
-    environment:
-      - ENABLE_SETUP_ARGON=${ENABLE_SETUP_ARGON:-true}
-    command: >
-      sh -c "
-        if [ \"$$ENABLE_SETUP_ARGON\" != \"true\" ]; then
-          echo 'setup-argon is disabled';
-          exit 0;
-        fi;
-        apk add --no-cache curl python3;
-  
-        echo 'Checking for Argon ONE fan control files...';
-  
-        if [ ! -f /argon/argononed.py ] || [ ! -f /argon/argononed.conf ]; then
-          echo 'Downloading Argon ONE installer...';
-          curl -L https://download.argon40.com/argon1.sh -o /tmp/argon1.sh;
-          chmod +x /tmp/argon1.sh;
-  
-          echo 'Extracting fan daemon...';
-          sed -n '/^cat << \"EOF\" > \/usr\/bin\/argononed.py/,/^EOF/p' /tmp/argon1.sh | sed '1d;$d' > /argon/argononed.py;
-  
-          echo 'Extracting fan config...';
-          sed -n '/^cat << \"EOF\" > \/etc\/argononed.conf/,/^EOF/p' /tmp/argon1.sh | sed '1d;$d' > /argon/argononed.conf;
-  
-          chmod +x /argon/argononed.py;
-  
-          echo 'Argon ONE fan control installed.';
-        else
-          echo 'Argon ONE fan control already installed.';
-        fi;
-  
-        echo 'Starting Argon ONE fan daemon...';
-        while true; do
-          python3 /argon/argononed.py
-          sleep 2
-        done
-      "
   nodered:
     restart: on-failure
     build: ./nodered
-    environment:
-      - ENABLE_NODERED=${ENABLE_NODERED:-true}
     volumes:
       - 'nodered-data:/data'
     ports:
@@ -73,7 +35,6 @@ services:
     restart: on-failure
     build: ./influxdb2
     environment:
-      - ENABLE_INFLUXDB=${ENABLE_INFLUXDB:-true}
       - INFLUXDB_DB=ming_default
       - INFLUXD_HTTP_BIND_ADDRESS=:8086
       - INFLUXD_CONFIG_PATH=/etc/influxdb2/config.yml
@@ -91,7 +52,6 @@ services:
     restart: on-failure
     build: ./grafana
     environment:
-      - ENABLE_GRAFANA=${ENABLE_GRAFANA:-true}
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
     ports:
@@ -103,16 +63,12 @@ services:
   mosquitto:
     restart: on-failure
     build: ./mosquitto
-    environment:
-      - ENABLE_MOSQUITTO=${ENABLE_MOSQUITTO:-true}
     ports:
       - "1883:1883"
       - "1884:1884"
   jupyterlab:
     restart: on-failure
     build: ./jupyterlab
-    environment:
-      - ENABLE_JUPYTERLAB=${ENABLE_JUPYTERLAB:-true}
     ports:
       - "8888:8888"
     volumes:
@@ -120,8 +76,6 @@ services:
   homeassistant:
     restart: on-failure
     build: ./homeassistant
-    environment:
-      - ENABLE_HOMEASSISTANT=${ENABLE_HOMEASSISTANT:-true}
     ports:
       - "8123:8123"
     volumes:
@@ -130,7 +84,6 @@ services:
     restart: on-failure
     build: ./duplicati
     environment:
-      - ENABLE_DUPLICATI=${ENABLE_DUPLICATI:-true}
       - PUID=1000
       - PGID=1000
       - TZ=UTC
@@ -158,7 +111,6 @@ services:
     cap_add:
       - NET_ADMIN
     environment:
-      - ENABLE_SWAG=${ENABLE_SWAG:-true}
       # Common settings
       - PUID=1000
       - PGID=1000
@@ -199,40 +151,13 @@ services:
       - duplicati
       - portainer
   setup-can:
-    image: alpine:latest
+    build: ./setup-can
     network_mode: host
     privileged: true
     restart: no
     #restart: on-failure
     #restart_policy:
     #  max_retries: 3
-    environment:
-      - ENABLE_SETUP_CAN=${ENABLE_SETUP_CAN:-true}
-    command: >
-      sh -c "
-      if [ \"$$ENABLE_SETUP_CAN\" != \"true\" ]; then
-        echo 'setup-can is disabled';
-        exit 0;
-      fi;
-      apk add --no-cache iproute2 can-utils;
-      echo 'Setting up CAN interface...';
-      if ! ip link show can0 > /dev/null 2>&1; then
-        echo 'WARNING: can0 interface not found. Ensure the MCP2515 device tree overlay is loaded via Balena config.';
-        echo 'Set BALENA_HOST_CONFIG_dtoverlay=mcp2515-can0,oscillator=16000000,interrupt=25';
-        exit 0;
-      fi;
-      if ip -d link show can0 | grep -q 'bitrate 20000'; then
-        echo 'CAN interface can0 already configured with bitrate 20000';
-        ip link set can0 up 2>/dev/null || true;
-        echo 'CAN interface can0 is up';
-        exit 0;
-      fi;
-      ip link set dev can0 down 2>/dev/null || true;
-      sleep 1;
-      ip link set dev can0 type can bitrate 20000;
-      ip link set dev can0 up;
-      echo 'CAN interface can0 is up with bitrate 20000';
-      "
   roconmqtt:
     restart: on-failure
     #restart: on-failure
@@ -240,18 +165,18 @@ services:
     #  max_retries: 3
     build: ./rotex-rocon2mqtt
     privileged: true
+    network_mode: host
     depends_on:
       - setup-can
       - mosquitto
     environment:
-      - ENABLE_ROCONMQTT=${ENABLE_ROCONMQTT:-true}
       - ASPNETCORE_ENVIRONMENT=Production
       - Kestrel__Endpoints__Http__Url=http://0.0.0.0:5000
       - Can__MachineType=EHSHXXPXXA
       - Can__CanInterfaceName=can0
       - Can__TimeZoneId=Europe/Brussels
       - Mqtt__Enabled=true
-      - Mqtt__Host=mosquitto
+      - Mqtt__Host=127.0.0.1
       - Mqtt__Port=1883
       - Mqtt__UseTls=false
       - Mqtt__ClientId=rocon-mqtt
@@ -265,15 +190,10 @@ services:
       - Mqtt__ResponseTimeoutSeconds=5
       - Mqtt__HomeAssistant__Discovery=true
       - Mqtt__HomeAssistant__DiscoveryPrefix=homeassistant
-    ports:
-      - "5000:5000"
-    # NOTE: Removed network_mode: host to allow service name resolution for mosquitto
-    # If CAN interface access is needed, use privileged: true instead
   duckdns:
     restart: on-failure
     build: ./duckdns
     environment:
-      - ENABLE_DUCKDNS=${ENABLE_DUCKDNS:-true}
       - PUID=1000
       - PGID=1000
       - TZ=UTC
@@ -285,15 +205,11 @@ services:
     build: ./matter-server
     network_mode: host
     restart: on-failure
-    environment:
-      - ENABLE_MATTER_SERVER=${ENABLE_MATTER_SERVER:-true}
     volumes:
       - matter-server-data:/data
   redis:
     restart: on-failure
     build: ./redis
-    environment:
-      - ENABLE_REDIS=${ENABLE_REDIS:-true}
     volumes:
       - 'redis-data:/data'
     ports:
@@ -308,13 +224,11 @@ services:
     devices:
       - "/dev/ttyUSB0:/dev/ttyUSB0"
     environment:
-      - ENABLE_Z2M=${ENABLE_Z2M:-true}
       - TZ=Europe/Berlin
   samba:
     restart: on-failure
     build: ./samba
     environment:
-      - ENABLE_SAMBA=${ENABLE_SAMBA:-true}
       - USERID=1000
       - GROUPID=1000
       - TZ=UTC
@@ -356,8 +270,6 @@ services:
   portainer:
     restart: on-failure
     build: ./portainer
-    environment:
-      - ENABLE_PORTAINER=${ENABLE_PORTAINER:-true}
     volumes:
       - 'portainer-data:/data'
       - '/var/run/docker.sock:/var/run/docker.sock'
@@ -373,8 +285,6 @@ services:
     volumes:
       - wireguard-data:/etc/wireguard
     restart: on-failure
-    environment:
-      - ENABLE_WIREGUARD=${ENABLE_WIREGUARD:-true}
 
 #  rhasspy:
 #    restart: always

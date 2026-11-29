@@ -1,0 +1,5 @@
+FROM --platform=linux/%%BALENA_ARCH%% alpine:latest
+
+COPY start.sh /start.sh
+
+ENTRYPOINT ["/bin/sh", "/start.sh"]

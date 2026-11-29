@@ -101,39 +101,18 @@ SWAG provides SSL/TLS encrypted access to all web services via subdomains. Confi
 
 ### Normal environmental variables
 
-```yaml
-environment:
-  - ENABLE_SWAG=true
-```
+Set `ENABLE_SWAG=false` as a Balena service variable to disable the SWAG
+container. It defaults to enabled when the variable is unset.
 
 ### Enabling/Disabling Containers
 
 Every active service has an `ENABLE_*` variable that defaults to `true`. Set the
 corresponding Balena service or device variable to `false` to disable that
 container; it exits cleanly, and services configured to restart on failure will
-not restart after that successful exit.
-
-```yaml
-environment:
-  - ENABLE_SETUP_ARGON=true
-  - ENABLE_NODERED=true
-  - ENABLE_INFLUXDB=true
-  - ENABLE_GRAFANA=true
-  - ENABLE_MOSQUITTO=true
-  - ENABLE_JUPYTERLAB=true
-  - ENABLE_HOMEASSISTANT=true
-  - ENABLE_DUPLICATI=true
-  - ENABLE_SWAG=true
-  - ENABLE_SETUP_CAN=true
-  - ENABLE_ROCONMQTT=true
-  - ENABLE_DUCKDNS=true
-  - ENABLE_MATTER_SERVER=true
-  - ENABLE_REDIS=true
-  - ENABLE_Z2M=true
-  - ENABLE_SAMBA=true
-  - ENABLE_PORTAINER=true
-  - ENABLE_WIREGUARD=true
-```
+not restart after that successful exit. For example, set the Balena service
+variable `ENABLE_SETUP_CAN=false`. Leave it unset or set it to `true` to enable
+the container. These runtime variables are read by the startup scripts; don't
+define them with `${...}` Compose interpolation, which Balena does not support.
 
 ### Testing Configuration (HTTP, self-signed certificate)
 
