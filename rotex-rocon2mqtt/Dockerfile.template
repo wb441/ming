@@ -47,7 +47,8 @@ WORKDIR /app
 COPY --from=build /app/publish .
 
 # Make the RoconMqtt binary executable
-RUN chmod +x /app/RoconMqtt
+COPY ming-entrypoint.sh /ming-entrypoint.sh
+RUN chmod +x /app/RoconMqtt /ming-entrypoint.sh
 
 # Expose Kestrel HTTP port
 EXPOSE 5000
@@ -57,4 +58,4 @@ ENV ASPNETCORE_URLS=http://+:5000
 ENV ASPNETCORE_ENVIRONMENT=Production
 
 # Run the application
-ENTRYPOINT ["/app/RoconMqtt"]
+ENTRYPOINT ["/ming-entrypoint.sh"]

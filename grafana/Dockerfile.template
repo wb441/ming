@@ -1,3 +1,11 @@
 FROM --platform=linux/%%BALENA_ARCH%% grafana/grafana:master
 
 COPY ./datasources/datasources.yaml /etc/grafana/provisioning/datasources/datasources.yaml
+
+USER root
+COPY ming-entrypoint.sh /ming-entrypoint.sh
+RUN chmod +x /ming-entrypoint.sh
+
+USER 472
+
+ENTRYPOINT ["/ming-entrypoint.sh"]

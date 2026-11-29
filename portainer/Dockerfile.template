@@ -1,3 +1,9 @@
+FROM --platform=linux/%%BALENA_ARCH%% golang:1.24-alpine AS launcher
+
+WORKDIR /src
+COPY ming-entrypoint.go .
+RUN CGO_ENABLED=0 go build -o /ming-entrypoint ./ming-entrypoint.go
+
 FROM portainer/portainer-ce:latest
 
 # Portainer runs on port 9000 by default
@@ -9,3 +15,7 @@ EXPOSE 8000
 
 # Data volume is at /data
 VOLUME /data
+
+COPY --from=launcher /ming-entrypoint /ming-entrypoint
+
+ENTRYPOINT ["/ming-entrypoint"]

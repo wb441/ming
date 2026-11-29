@@ -1,1 +1,6 @@
 FROM --platform=linux/%%BALENA_ARCH%% homeassistant/home-assistant:stable
+
+COPY ming-entrypoint.sh /ming-entrypoint.sh
+RUN chmod +x /ming-entrypoint.sh
+
+ENTRYPOINT ["/ming-entrypoint.sh"]

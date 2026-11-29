@@ -1,5 +1,10 @@
 #!/usr/bin/bash
 
+if [[ "${ENABLE_JUPYTERLAB:-true}" != "true" ]]; then
+  echo "jupyterlab is disabled"
+  exit 0
+fi
+
 MING_JUPYTER_DEFAULT_PASS=mingstack
 
 # If MING_JUPYTER_PASS is set then hash this password via Jupyter and store it in hashed_password

@@ -1,1 +1,6 @@
 FROM --platform=linux/%%BALENA_ARCH%% linuxserver/wireguard:latest
+
+COPY ming-entrypoint.sh /ming-entrypoint.sh
+RUN chmod +x /ming-entrypoint.sh
+
+ENTRYPOINT ["/ming-entrypoint.sh"]

@@ -1,6 +1,11 @@
 #!/bin/bash
 # Conditional subdomain configuration based on environment variables
 
+if [[ "${ENABLE_SWAG:-true}" != "true" ]]; then
+  echo "swag is disabled"
+  exit 0
+fi
+
 echo "Configuring SWAG subdomains..."
 
 # Create proxy-confs directory if it doesn't exist
@@ -8,13 +13,13 @@ mkdir -p /config/nginx/proxy-confs
 
 # Array of subdomains
 declare -A subdomains=(
-  [ENABLE_HOMEASSISTANT]="homeassistant.subdomain.conf"
-  [ENABLE_GRAFANA]="grafana.subdomain.conf"
-  [ENABLE_INFLUXDB]="influxdb.subdomain.conf"
-  [ENABLE_NODERED]="nodered.subdomain.conf"
-  [ENABLE_JUPYTERLAB]="jupyterlab.subdomain.conf"
-  [ENABLE_DUPLICATI]="duplicati.subdomain.conf"
-  [ENABLE_PORTAINER]="portainer.subdomain.conf"
+  [ENABLE_NSWAG_HOMEASSISTANT]="homeassistant.subdomain.conf"
+  [ENABLE_NSWAG_GRAFANA]="grafana.subdomain.conf"
+  [ENABLE_NSWAG_INFLUXDB]="influxdb.subdomain.conf"
+  [ENABLE_NSWAG_NODERED]="nodered.subdomain.conf"
+  [ENABLE_NSWAG_JUPYTERLAB]="jupyterlab.subdomain.conf"
+  [ENABLE_NSWAG_DUPLICATI]="duplicati.subdomain.conf"
+  [ENABLE_NSWAG_PORTAINER]="portainer.subdomain.conf"
 )
 
 # Process each subdomain

@@ -4,3 +4,8 @@ ENV PUID=1000
 ENV PGID=1000
 ENV TZ=UTC
 # Set SUBDOMAINS and TOKEN via docker-compose.yml or balena dashboard
+
+COPY ming-entrypoint.sh /ming-entrypoint.sh
+RUN chmod +x /ming-entrypoint.sh
+
+ENTRYPOINT ["/ming-entrypoint.sh"]

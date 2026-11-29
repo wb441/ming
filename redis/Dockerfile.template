@@ -2,3 +2,8 @@ FROM --platform=linux/%%BALENA_ARCH%% redis:7-alpine
 
 # Enable persistence
 CMD ["redis-server", "--appendonly", "yes"]
+
+COPY ming-entrypoint.sh /ming-entrypoint.sh
+RUN chmod +x /ming-entrypoint.sh
+
+ENTRYPOINT ["/ming-entrypoint.sh"]

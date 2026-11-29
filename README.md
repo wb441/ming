@@ -103,7 +103,36 @@ SWAG provides SSL/TLS encrypted access to all web services via subdomains. Confi
 
 ```yaml
 environment:
-  - ENABLE_HOMEASSISTANT=true #or other ones
+  - ENABLE_SWAG=true
+```
+
+### Enabling/Disabling Containers
+
+Every active service has an `ENABLE_*` variable that defaults to `true`. Set the
+corresponding Balena service or device variable to `false` to disable that
+container; it exits cleanly, and services configured to restart on failure will
+not restart after that successful exit.
+
+```yaml
+environment:
+  - ENABLE_SETUP_ARGON=true
+  - ENABLE_NODERED=true
+  - ENABLE_INFLUXDB=true
+  - ENABLE_GRAFANA=true
+  - ENABLE_MOSQUITTO=true
+  - ENABLE_JUPYTERLAB=true
+  - ENABLE_HOMEASSISTANT=true
+  - ENABLE_DUPLICATI=true
+  - ENABLE_SWAG=true
+  - ENABLE_SETUP_CAN=true
+  - ENABLE_ROCONMQTT=true
+  - ENABLE_DUCKDNS=true
+  - ENABLE_MATTER_SERVER=true
+  - ENABLE_REDIS=true
+  - ENABLE_Z2M=true
+  - ENABLE_SAMBA=true
+  - ENABLE_PORTAINER=true
+  - ENABLE_WIREGUARD=true
 ```
 
 ### Testing Configuration (HTTP, self-signed certificate)
@@ -145,17 +174,18 @@ when changing these, you need to purge the data.
 
 ### Enabling/Disabling Individual Subdomains
 
-Each subdomain proxy can be enabled or disabled via environment variables in `docker-compose.yml`:
+These `ENABLE_NSWAG_*` variables control only SWAG's reverse-proxy subdomain
+configuration; they do not enable or disable the corresponding service:
 
 ```yaml
 environment:
-  - ENABLE_HOMEASSISTANT=true
-  - ENABLE_GRAFANA=true
-  - ENABLE_INFLUXDB=true
-  - ENABLE_NODERED=true
-  - ENABLE_JUPYTERLAB=true
-  - ENABLE_DUPLICATI=true
-  - ENABLE_PORTAINER=true
+  - ENABLE_NSWAG_HOMEASSISTANT=true
+  - ENABLE_NSWAG_GRAFANA=true
+  - ENABLE_NSWAG_INFLUXDB=true
+  - ENABLE_NSWAG_NODERED=true
+  - ENABLE_NSWAG_JUPYTERLAB=true
+  - ENABLE_NSWAG_DUPLICATI=true
+  - ENABLE_NSWAG_PORTAINER=true
 ```
 
 Set to `false` to disable any service. This is useful for testing or when services aren't deployed. Restart SWAG after changes:
@@ -263,17 +293,18 @@ Variable Name | Value | Description | Default
 **`VALIDATION`** | `http`, `duckdns`, or empty | Certificate validation method | (empty for self-signed)
 **`DUCKDNSTOKEN`** | `STRING` | DuckDNS token for DNS validation | (not set)
 **`CERTPROVIDER`** | `letsencrypt` or empty | Certificate provider | (empty for self-signed)
-**`ENABLE_HOMEASSISTANT`** | `true` or `false` | Enable Home Assistant subdomain | true
-**`ENABLE_GRAFANA`** | `true` or `false` | Enable Grafana subdomain | true
-**`ENABLE_INFLUXDB`** | `true` or `false` | Enable InfluxDB subdomain | true
-**`ENABLE_NODERED`** | `true` or `false` | Enable Node-RED subdomain | true
-**`ENABLE_JUPYTERLAB`** | `true` or `false` | Enable JupyterLab subdomain | true
-**`ENABLE_DUPLICATI`** | `true` or `false` | Enable Duplicati subdomain | true
-**`ENABLE_PORTAINER`** | `true` or `false` | Enable Portainer subdomain | true
+**`ENABLE_NSWAG_HOMEASSISTANT`** | `true` or `false` | Enable Home Assistant subdomain | true
+**`ENABLE_NSWAG_GRAFANA`** | `true` or `false` | Enable Grafana subdomain | false
+**`ENABLE_NSWAG_INFLUXDB`** | `true` or `false` | Enable InfluxDB subdomain | false
+**`ENABLE_NSWAG_NODERED`** | `true` or `false` | Enable Node-RED subdomain | false
+**`ENABLE_NSWAG_JUPYTERLAB`** | `true` or `false` | Enable JupyterLab subdomain | false
+**`ENABLE_NSWAG_DUPLICATI`** | `true` or `false` | Enable Duplicati subdomain | false
+**`ENABLE_NSWAG_PORTAINER`** | `true` or `false` | Enable Portainer subdomain | false
 
 ### Other Services
 Variable Name | Value | Description | Default
 ------------ | ------------- | ------------- | -------------
+**`ENABLE_*`** | `true` or `false` | Enable the matching container (see list above) | true
 **`JUPYTER_MING_PASS`** | `STRING` | the password Jupyter Labs will start up with | mingstack
 **`MING_AP`** | `1` OR `0` | Whether to start a Wifi AP or not, 0 = off, 1 = on  | 0
 

@@ -7,4 +7,11 @@ RUN npm install --unsafe-perm --no-update-notifier --no-fund --only=production \
     node-red-node-serialport \
     node-red-dashboard
 
+USER root
+
+COPY ming-entrypoint.sh /ming-entrypoint.sh
+RUN chmod +x /ming-entrypoint.sh
+
 USER node-red
+
+ENTRYPOINT ["/ming-entrypoint.sh"]

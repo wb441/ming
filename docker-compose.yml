@@ -24,8 +24,14 @@ services:
     restart: no
     volumes:
       - argon-data:/argon
+    environment:
+      - ENABLE_SETUP_ARGON=${ENABLE_SETUP_ARGON:-true}
     command: >
       sh -c "
+        if [ \"$$ENABLE_SETUP_ARGON\" != \"true\" ]; then
+          echo 'setup-argon is disabled';
+          exit 0;
+        fi;
         apk add --no-cache curl python3;
   
         echo 'Checking for Argon ONE fan control files...';
@@ -55,16 +61,19 @@ services:
         done
       "
   nodered:
-    restart: always
+    restart: on-failure
     build: ./nodered
+    environment:
+      - ENABLE_NODERED=${ENABLE_NODERED:-true}
     volumes:
       - 'nodered-data:/data'
     ports:
       - "1880:1880"
   influxdb:
-    restart: always
+    restart: on-failure
     build: ./influxdb2
     environment:
+      - ENABLE_INFLUXDB=${ENABLE_INFLUXDB:-true}
       - INFLUXDB_DB=ming_default
       - INFLUXD_HTTP_BIND_ADDRESS=:8086
       - INFLUXD_CONFIG_PATH=/etc/influxdb2/config.yml
@@ -79,9 +88,10 @@ services:
     ports:
       - "8086:8086"
   grafana:
-    restart: always
+    restart: on-failure
     build: ./grafana
     environment:
+      - ENABLE_GRAFANA=${ENABLE_GRAFANA:-true}
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
     ports:
@@ -91,29 +101,36 @@ services:
     depends_on:
       - influxdb
   mosquitto:
-    restart: always
+    restart: on-failure
     build: ./mosquitto
+    environment:
+      - ENABLE_MOSQUITTO=${ENABLE_MOSQUITTO:-true}
     ports:
       - "1883:1883"
       - "1884:1884"
   jupyterlab:
-    restart: always
+    restart: on-failure
     build: ./jupyterlab
+    environment:
+      - ENABLE_JUPYTERLAB=${ENABLE_JUPYTERLAB:-true}
     ports:
       - "8888:8888"
     volumes:
       - 'jupyterlab-data:/data'
   homeassistant:
-    restart: always
+    restart: on-failure
     build: ./homeassistant
+    environment:
+      - ENABLE_HOMEASSISTANT=${ENABLE_HOMEASSISTANT:-true}
     ports:
       - "8123:8123"
     volumes:
       - 'homeassistant-data:/config'
   duplicati:
-    restart: always
+    restart: on-failure
     build: ./duplicati
     environment:
+      - ENABLE_DUPLICATI=${ENABLE_DUPLICATI:-true}
       - PUID=1000
       - PGID=1000
       - TZ=UTC
@@ -136,11 +153,12 @@ services:
       - portainer-data:/source/portainer:ro
       - wireguard-data:/source/wireguard:ro
   swag:
-    restart: always
+    restart: on-failure
     build: ./swag
     cap_add:
       - NET_ADMIN
     environment:
+      - ENABLE_SWAG=${ENABLE_SWAG:-true}
       # Common settings
       - PUID=1000
       - PGID=1000
@@ -149,13 +167,13 @@ services:
       - ONLY_SUBDOMAINS=false
       
       # Subdomain enable/disable flags (defaults to true if not specified)
-      - ENABLE_HOMEASSISTANT=true
-      - ENABLE_GRAFANA=false
-      - ENABLE_INFLUXDB=false
-      - ENABLE_NODERED=false
-      - ENABLE_JUPYTERLAB=false
-      - ENABLE_DUPLICATI=false
-      - ENABLE_PORTAINER=false
+      - ENABLE_NSWAG_HOMEASSISTANT=true
+      - ENABLE_NSWAG_GRAFANA=false
+      - ENABLE_NSWAG_INFLUXDB=false
+      - ENABLE_NSWAG_NODERED=false
+      - ENABLE_NSWAG_JUPYTERLAB=false
+      - ENABLE_NSWAG_DUPLICATI=false
+      - ENABLE_NSWAG_PORTAINER=false
       
       # STAGING/TESTING: Use these settings for testing without a real domain
       # - URL=localhost
@@ -188,8 +206,14 @@ services:
     #restart: on-failure
     #restart_policy:
     #  max_retries: 3
+    environment:
+      - ENABLE_SETUP_CAN=${ENABLE_SETUP_CAN:-true}
     command: >
       sh -c "
+      if [ \"$$ENABLE_SETUP_CAN\" != \"true\" ]; then
+        echo 'setup-can is disabled';
+        exit 0;
+      fi;
       apk add --no-cache iproute2 can-utils;
       echo 'Setting up CAN interface...';
       if ! ip link show can0 > /dev/null 2>&1; then
@@ -210,7 +234,7 @@ services:
       echo 'CAN interface can0 is up with bitrate 20000';
       "
   roconmqtt:
-    restart: no
+    restart: on-failure
     #restart: on-failure
     #restart_policy:
     #  max_retries: 3
@@ -220,6 +244,7 @@ services:
       - setup-can
       - mosquitto
     environment:
+      - ENABLE_ROCONMQTT=${ENABLE_ROCONMQTT:-true}
       - ASPNETCORE_ENVIRONMENT=Production
       - Kestrel__Endpoints__Http__Url=http://0.0.0.0:5000
       - Can__MachineType=EHSHXXPXXA
@@ -245,9 +270,10 @@ services:
     # NOTE: Removed network_mode: host to allow service name resolution for mosquitto
     # If CAN interface access is needed, use privileged: true instead
   duckdns:
-    restart: always
+    restart: on-failure
     build: ./duckdns
     environment:
+      - ENABLE_DUCKDNS=${ENABLE_DUCKDNS:-true}
       - PUID=1000
       - PGID=1000
       - TZ=UTC
@@ -256,21 +282,25 @@ services:
     volumes:
       - 'duckdns-data:/config'
   matter-server:
-    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    build: ./matter-server
     network_mode: host
-    restart: always
+    restart: on-failure
+    environment:
+      - ENABLE_MATTER_SERVER=${ENABLE_MATTER_SERVER:-true}
     volumes:
       - matter-server-data:/data
   redis:
-    restart: always
+    restart: on-failure
     build: ./redis
+    environment:
+      - ENABLE_REDIS=${ENABLE_REDIS:-true}
     volumes:
       - 'redis-data:/data'
     ports:
       - "6379:6379"
   z2m:
     build: ./z2m
-    restart: always
+    restart: on-failure
     volumes:
       - 'z2m-data:/app/data'
     ports:
@@ -278,11 +308,13 @@ services:
     devices:
       - "/dev/ttyUSB0:/dev/ttyUSB0"
     environment:
+      - ENABLE_Z2M=${ENABLE_Z2M:-true}
       - TZ=Europe/Berlin
   samba:
-    restart: always
+    restart: on-failure
     build: ./samba
     environment:
+      - ENABLE_SAMBA=${ENABLE_SAMBA:-true}
       - USERID=1000
       - GROUPID=1000
       - TZ=UTC
@@ -322,8 +354,10 @@ services:
       - "139:139"
       - "445:445"
   portainer:
-    restart: always
+    restart: on-failure
     build: ./portainer
+    environment:
+      - ENABLE_PORTAINER=${ENABLE_PORTAINER:-true}
     volumes:
       - 'portainer-data:/data'
       - '/var/run/docker.sock:/var/run/docker.sock'
@@ -331,14 +365,16 @@ services:
       - "9000:9000"
       - "8000:8000"
   wireguard:
-    image: masipcat/wireguard-go
+    build: ./wireguard
     container_name: wireguard
     network_mode: host
     cap_add:
       - NET_ADMIN
     volumes:
       - wireguard-data:/etc/wireguard
-    restart: unless-stopped
+    restart: on-failure
+    environment:
+      - ENABLE_WIREGUARD=${ENABLE_WIREGUARD:-true}
 
 #  rhasspy:
 #    restart: always
